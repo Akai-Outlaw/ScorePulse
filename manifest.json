@@ -1,0 +1,10 @@
+{
+    "manifest_version": 3,
+    "name": "ScorePulse",
+    "version": "0.1.0",
+    "description": "Live sports scores in your toolbar.",
+    "action":{
+        "default_popup": "popup.html"
+    },
+    "host_permissions": []
+}

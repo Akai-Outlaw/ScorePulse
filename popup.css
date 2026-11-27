@@ -1,0 +1,35 @@
+body {
+    background: #0D1117;
+    width: 380px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    color: #FFFFFF;
+    margin: 0;
+    padding: 16px;
+}
+
+header {
+    padding-bottom: 12px;
+}
+
+h1 {
+    font-size: 28px;
+    margin: 0;
+}
+
+#scoreboard {
+    color: #94A3B8;
+    font-size: 14px;
+}
+
+footer {
+    border-top: 1px solid #30363D ;
+    padding-top: 12px;
+    margin-top: 16px;
+}
+
+footer p {
+    color: #4ADE80;
+    font-size: 12px;
+    margin: 0;
+}
