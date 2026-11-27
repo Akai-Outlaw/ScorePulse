@@ -10,8 +10,35 @@
         <header>
             <h1>ScorePulse</h1>
         </header>
+        <nav id="league-navigation">
+            <button id="nba-btn" class="league-btn active">NBA</button>
+            <button id="nfl-btn" class="league-btn">NFL</button>
+        </nav>
+        <div id="date-navigation">
+            <button id="prev-date-btn" class="date-btn"> &lt; </button>
+            <div id="date-display">
+                <p id="selected-date">Friday, November 27th</p>
+                <p id="date-label">Today</p>
+            </div>
+            <button id="next-date-btn" class="date-btn"> &gt; </button>
+        </div>
         <main>
-            <p id="scoreboard">NBA &amp NFL Scoreboard</p>
+            <section id="scoreboard">
+                <article class="game-card">
+                    <div class="game-header">
+                        <span class="game-status">LIVE</span>
+                        <span class="game-time">Q4 · 07:45</span>
+                    </div>
+                    <div class="team-row">
+                        <span class="team-name">New York Knicks</span>
+                        <span class="team-score">107</span>
+                    </div>
+                    <div class="team-row">
+                        <span class="team-name">Chicago Bulls</span>
+                        <span class="team-score">94</span>
+                    </div>
+                </article>
+            </section>
         </main>
         <footer>
             <p>Development v0.1.0</p>
