@@ -1,3 +1,10 @@
+main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
 body {
     background: #0D1117;
     width: 380px;
@@ -6,10 +13,39 @@ body {
     color: #FFFFFF;
     margin: 0;
     padding: 16px;
+    max-height: 580px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+header,
+#league-navigation,
+#date-navigation,
+#bottom-navigation,
+footer {
+    flex-shrink: 0;
+}
+
+:root {
+    --color-background: #0D1117;
+    --color-card: #1B2330;
+    --color-primary: #4ADE80;
+    --color-text: #FFFFFF;
+    --color-text-secondary: #94A3B8;
+    --color-border: #30363D;
 }
 
 header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     padding-bottom: 12px;
+}
+
+.brand-logo {
+    width: 32px;
+    height: 32px;
 }
 
 h1 {
@@ -127,4 +163,60 @@ footer p {
 .game-time {
     color: #94A3B8;
     font-size: 12px;
+}
+
+.team-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.team-name {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.team-score {
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+#bottom-navigation {
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid #30363D;
+    margin-top: 16px;
+    padding-top: 12px;
+}
+
+.nav-btn {
+    flex: 1;
+    background: transparent;
+    color: #94A3B8;
+    border: none;
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.nav-btn.active{
+    color: #4ADE80;
+}
+
+.nav-btn:hover {
+    opacity: 85%;
+}
+
+.navbtn-logo {
+    width: 20px;
+    height: 20px;
+
 }
