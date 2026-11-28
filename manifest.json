@@ -4,7 +4,8 @@
     "version": "0.1.0",
     "description": "Live sports scores in your toolbar.",
     "action":{
-        "default_popup": "popup.html"
+        "default_popup": "popup.html",
+        "default_icon": "assets/icons/pulse-icon.png"
     },
     "host_permissions": []
 }

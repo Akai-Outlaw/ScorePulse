@@ -11,17 +11,17 @@
             <img src="/assets/icons/logo.svg" alt="ScorePulse pulse logo" class="brand-logo">
             <h1>ScorePulse</h1>
         </header>
-        <nav id="league-navigation">
+        <nav id="league-navigation" aria-label="League selection">
             <button id="nba-btn" class="league-btn active">NBA</button>
             <button id="nfl-btn" class="league-btn">NFL</button>
         </nav>
         <div id="date-navigation">
-            <button id="prev-date-btn" class="date-btn"> &lt; </button>
+            <button aria-label="Previous day" id="prev-date-btn" class="date-btn"> &lt; </button>
             <div id="date-display">
                 <p id="selected-date">Friday, November 27th</p>
                 <p id="date-label">Today</p>
             </div>
-            <button id="next-date-btn" class="date-btn"> &gt; </button>
+            <button aria-label="Next day" id="next-date-btn" class="date-btn"> &gt; </button>
         </div>
         <main>
             <section id="scoreboard">
@@ -55,19 +55,22 @@
                 </article>
             </section>
         </main>
-         <nav id="bottom-navigation">
+         <nav id="bottom-navigation" aria-label="Main navigation">
                 <button id="scores-btn" class="nav-btn active">
-                    <img src="/assets/icons/logo.svg" alt="scores logo" class="navbtn-logo">
-                    Scores</button>
+                    <img src="/assets/icons/logo.svg" alt="" class="navbtn-logo">
+                    Scores
+                </button>
                 <button id="favorites-btn" class="nav-btn">
-                    <img src="assets/icons/favorites.svg" alt="favorites logo" class="navbtn-logo">
-                    Favorites</button>
+                    <img src="assets/icons/favorites.svg" alt="" class="navbtn-logo">
+                    Favorites
+                </button>
                 <button id="settings-btn" class="nav-btn">
-                    <img src="assets/icons/settings.svg" alt="settings logo" class="navbtn-logo">
-                    Settings</button>
+                    <img src="assets/icons/settings.svg" alt="" class="navbtn-logo">
+                    Settings
+                </button>
             </nav>
         <footer>
-            <p>Development v0.1.0</p>
+            <p>Development v0.2.0</p>
         </footer>
         <script src="popup.js"></script>
     </body>

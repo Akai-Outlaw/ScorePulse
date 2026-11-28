@@ -1,1 +1,1 @@
-console.log("ScorePulse v0.1.0 initialized")
+console.log("ScorePulse v0.2.0 initialized")
