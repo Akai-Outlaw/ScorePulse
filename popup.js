@@ -1,3 +1,45 @@
+const scoreboardEl = document.getElementById("scoreboard")
+const selectedDateEl = document.getElementById("selected-date")
+const gameCard = document.createElement("article")
+const gameHeader = document.createElement("div")
+const gameStatus = document.createElement("span")
+const gameTime = document.createElement("span")
+const homeTeamRow = document.createElement("div")
+const homeTeamName = document.createElement("span")
+const homeTeamScore = document.createElement("span")
+const awayTeamRow = document.createElement("div")
+const awayTeamName = document.createElement("span")
+const awayTeamScore = document.createElement("span")
+
+gameCard.classList.add("game-card")
+gameHeader.classList.add("game-header")
+gameStatus.classList.add("game-status")
+gameTime.classList.add("game-time")
+homeTeamRow.classList.add("team-row")
+homeTeamName.classList.add("team-name")
+homeTeamScore.classList.add("team-score")
+awayTeamRow.classList.add("team-row")
+awayTeamName.classList.add("team-name")
+awayTeamScore.classList.add("team-score")
+
+gameStatus.textContent = "LIVE"
+gameTime.textContent = "Q4 · 07:45"
+homeTeamName.textContent = "New York Knicks"
+homeTeamScore.textContent = 107
+awayTeamName.textContent = "Chicago Bulls"
+awayTeamScore.textContent = 94
+
+scoreboardEl.appendChild(gameCard)
+gameCard.appendChild(gameHeader)
+gameHeader.appendChild(gameStatus)
+gameHeader.appendChild(gameTime)
+gameCard.appendChild(homeTeamRow)
+homeTeamRow.appendChild(homeTeamName)
+homeTeamRow.appendChild(homeTeamScore)
+gameCard.appendChild(awayTeamRow)
+awayTeamRow.appendChild(awayTeamName)
+awayTeamRow.appendChild(awayTeamScore)
+
 console.log("ScorePulse v0.2.0 initialized")
 
 const games = [
@@ -44,10 +86,18 @@ const games = [
 }
 ]
 
-for (const game of games) {
-    console.log(game.id)
-    console.log(game.homeTeam.name)
-    console.log(game.homeTeam.score)
-    console.log(game.awayTeam.name)
-    console.log(game.awayTeam.score)
+const appState = {
+    activeLeague: "NBA",
+    activeScreen: "scoreboard",
+    selectedDate: "2026-11-27",
+    games: [],
+    isLoading: false,
+    error: null,
+    lastUpdated: null
 }
+
+appState.games = games 
+
+console.log(appState)
+
+
