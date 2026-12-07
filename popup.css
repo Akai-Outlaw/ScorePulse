@@ -5,6 +5,10 @@
     --color-text: #FFFFFF;
     --color-text-secondary: #94A3B8;
     --color-border: #30363D;
+    --color-live: #4ADE80;
+    --color-upcoming: #60A5FA;
+    --color-halftime: #EAB308;
+    --color-final: #94A3B8;
 }
 
 main {
@@ -160,10 +164,26 @@ button:focus-visible {
 }
 
 .game-status {
-    color: var(--color-primary);
+    color: var(--color-text-secondary);
     font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
+}
+
+.game-status.live {
+    color: var(--color-live);
+}
+
+.game-status.scheduled {
+    color: var(--color-upcoming);
+}
+
+.game-status.halftime {
+    color: var(--color-halftime);
+}
+
+.game-status.final {
+    color: var(--color-final)
 }
 
 .game-time {

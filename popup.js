@@ -30,30 +30,30 @@ const games = [
     {
         id: "nba-002",
         league: "NBA",
-        status: "live",
+        status: "scheduled",
         startTime: "2026-11-27T20:00:00-06:00",
-        period: 3,
-        clock: "04:32",
+        period: null,
+        clock: null,
         homeTeam: {
             id: "LAL",
             name: "Los Angeles Lakers",
             abbreviation: "LAL",
-            score: 82
+            score: null
         },
         awayTeam: {
             id: "BOS",
             name: "Boston Celtics",
             abbreviation: "BOS",
-            score: 78
+            score: null
         }
     },
     {
         id: "nfl-001",
         league: "NFL",
-        status: "live",
+        status: "halftime",
         startTime: "2026-11-27T19:30:00-06:00",
-        period: 4,
-        clock: "08:32",
+        period: 2,
+        clock: "00:00",
         homeTeam: {
             id: "KC",
             name: "Kansas City Chiefs",
@@ -70,10 +70,10 @@ const games = [
     {
         id: "nfl-002",
         league: "NFL",
-        status: "live",
+        status: "final",
         startTime: "2026-11-27T20:00:00-06:00",
-        period: 3,
-        clock: "05:18",
+        period: 4,
+        clock: "00:00",
         homeTeam: {
             id: "PHI",
             name: "Philadelphia Eagles",
@@ -101,8 +101,8 @@ const appState = {
 
 function filterGames() {
     appState.games = games.filter(function(game) {
-    return game.league === appState.activeLeague
-})
+        return game.league === appState.activeLeague
+    })
 }
 
 function updateLeagueButtons() {
@@ -129,7 +129,7 @@ function createGameCard(game) {
 
     gameCard.classList.add("game-card")
     gameHeader.classList.add("game-header")
-    gameStatus.classList.add("game-status")
+    gameStatus.classList.add("game-status",game.status)
     gameTime.classList.add("game-time")
     homeTeamRow.classList.add("team-row")
     homeTeamName.classList.add("team-name")
@@ -141,12 +141,37 @@ function createGameCard(game) {
     const period = game.period
     const clock = game.clock
 
-    gameStatus.textContent = game.status
-    gameTime.textContent = `Q${period} · ${clock}`
+    if (game.status === "live") {
+        gameStatus.textContent = "Live"
+        gameTime.textContent = `Q${period} · ${clock}`
+
+    } else if (game.status === "scheduled") {
+        gameStatus.textContent = "Upcoming"
+
+        const startTime = new Date(game.startTime)
+
+        gameTime.textContent = startTime.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
+        })
+
+    } else if (game.status === "halftime") {
+        gameStatus.textContent = "Halftime"
+        gameTime.textContent = `End of Q${period}`
+
+    } else if (game.status === "final") {
+        gameStatus.textContent = "Final"
+        gameTime.textContent = "Completed"
+
+    } else {
+        gameStatus.textContent = "Unknown"
+        gameTime.textContent = "—"
+    }
+
     homeTeamName.textContent = game.homeTeam.name
-    homeTeamScore.textContent = game.homeTeam.score
+    homeTeamScore.textContent = game.homeTeam.score ?? "-"
     awayTeamName.textContent = game.awayTeam.name
-    awayTeamScore.textContent = game.awayTeam.score
+    awayTeamScore.textContent = game.awayTeam.score ?? "-"
 
     gameCard.appendChild(gameHeader)
     gameHeader.appendChild(gameStatus)
