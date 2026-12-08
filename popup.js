@@ -1,8 +1,11 @@
 
 const scoreboardEl = document.getElementById("scoreboard")
 const selectedDateEl = document.getElementById("selected-date")
+const dateLabelEl = document.getElementById("date-label")
 const nbaBtn = document.getElementById("nba-btn")
 const nflBtn = document.getElementById("nfl-btn")
+const prevDateBtn = document.getElementById("prev-date-btn")
+const nextDateBtn = document.getElementById("next-date-btn")
 
 console.log("ScorePulse v0.2.0 initialized")
 
@@ -11,7 +14,7 @@ const games = [
         id: "nba-001",
         league: "NBA",
         status: "live",
-        startTime: "2026-11-27T19:30:00-06:00",
+        startTime: "2026-12-07T19:30:00-06:00",
         period: 4,
         clock: "07:45",
         homeTeam: {
@@ -31,7 +34,7 @@ const games = [
         id: "nba-002",
         league: "NBA",
         status: "scheduled",
-        startTime: "2026-11-27T20:00:00-06:00",
+        startTime: "2026-12-07T20:00:00-06:00",
         period: null,
         clock: null,
         homeTeam: {
@@ -48,10 +51,50 @@ const games = [
         }
     },
     {
+        id: "nba-003",
+        league: "NBA",
+        status: "final",
+        startTime: "2026-12-06T18:00:00-06:00",
+        period: 4,
+        clock: "00:00",
+        homeTeam: {
+            id: "GSW",
+            name: "Golden State Warriors",
+            abbreviation: "GSW",
+            score: 118
+        },
+        awayTeam: {
+            id: "PHX",
+            name: "Phoenix Suns",
+            abbreviation: "PHX",
+            score: 109
+        }
+    },
+    {
+        id: "nba-004",
+        league: "NBA",
+        status: "scheduled",
+        startTime: "2026-12-08T18:30:00-06:00",
+        period: null,
+        clock: null,
+        homeTeam: {
+            id: "MIL",
+            name: "Milwaukee Bucks",
+            abbreviation: "MIL",
+            score: null
+        },
+        awayTeam: {
+            id: "DEN",
+            name: "Denver Nuggets",
+            abbreviation: "DEN",
+            score: null
+        }
+    },
+    {
         id: "nfl-001",
         league: "NFL",
         status: "halftime",
-        startTime: "2026-11-27T19:30:00-06:00",
+        startTime: "2026-12-07T19:30:00-06:00",
         period: 2,
         clock: "00:00",
         homeTeam: {
@@ -71,7 +114,7 @@ const games = [
         id: "nfl-002",
         league: "NFL",
         status: "final",
-        startTime: "2026-11-27T20:00:00-06:00",
+        startTime: "2026-12-07T20:00:00-06:00",
         period: 4,
         clock: "00:00",
         homeTeam: {
@@ -86,13 +129,53 @@ const games = [
             abbreviation: "DAL",
             score: 14
         }
+    },
+    {
+        id: "nfl-003",
+        league: "NFL",
+        status: "final",
+        startTime: "2026-12-06T15:25:00-06:00",
+        period: 4,
+        clock: "00:00",
+        homeTeam: {
+            id: "BUF",
+            name: "Buffalo Bills",
+            abbreviation: "BUF",
+            score: 28
+        },
+        awayTeam: {
+            id: "MIA",
+            name: "Miami Dolphins",
+            abbreviation: "MIA",
+            score: 17
+        }
+    },
+    {
+        id: "nfl-004",
+        league: "NFL",
+        status: "scheduled",
+        startTime: "2026-12-08T19:15:00-06:00",
+        period: null,
+        clock: null,
+        homeTeam: {
+            id: "DET",
+            name: "Detroit Lions",
+            abbreviation: "DET",
+            score: null
+        },
+        awayTeam: {
+            id: "SF",
+            name: "San Francisco 49ers",
+            abbreviation: "SF",
+            score: null
+        }
     }
 ]
 
 const appState = {
     activeLeague: "NBA",
     activeScreen: "scoreboard",
-    selectedDate: "2026-11-27",
+    selectedDate: new Date(),
     games: [],
     isLoading: false,
     error: null,
@@ -101,7 +184,13 @@ const appState = {
 
 function filterGames() {
     appState.games = games.filter(function(game) {
-        return game.league === appState.activeLeague
+        const gameDate = new Date(game.startTime).toDateString()
+        const selectedDate = appState.selectedDate.toDateString()
+
+        const leagueMatches = game.league === appState.activeLeague
+        const dateMatches = gameDate === selectedDate
+
+        return leagueMatches && dateMatches
     })
 }
 
@@ -129,7 +218,7 @@ function createGameCard(game) {
 
     gameCard.classList.add("game-card")
     gameHeader.classList.add("game-header")
-    gameStatus.classList.add("game-status",game.status)
+    gameStatus.classList.add("game-status", game.status)
     gameTime.classList.add("game-time")
     homeTeamRow.classList.add("team-row")
     homeTeamName.classList.add("team-name")
@@ -191,6 +280,28 @@ function createGameCard(game) {
 function renderScoreboard() {
     scoreboardEl.replaceChildren()
 
+    if (appState.games.length === 0) {
+        const emptyState = document.createElement("div")
+        emptyState.classList.add("empty-state")
+        scoreboardEl.appendChild(emptyState)
+        const emptyTitle = document.createElement("h3")
+        const emptyDescription = document.createElement("p")
+        const emptyIcon = document.createElement("img")
+        emptyIcon.alt = ""
+        emptyIcon.classList.add("empty-icon")
+
+        emptyTitle.textContent = "No games scheduled"
+        emptyDescription.textContent = `There are no ${appState.activeLeague} games for this date.`
+        emptyIcon.src = "assets/icons/calendar-x.svg"
+
+        emptyState.appendChild(emptyIcon)
+        emptyState.appendChild(emptyTitle)
+        emptyState.appendChild(emptyDescription)
+
+
+       return
+    }
+
     for (const game of appState.games) {
         const card = createGameCard(game)
         scoreboardEl.appendChild(card)
@@ -199,23 +310,93 @@ function renderScoreboard() {
 
 nbaBtn.addEventListener("click", function() {
     appState.activeLeague = "NBA"
+
     updateLeagueButtons()
     filterGames()
     renderScoreboard()
+
     console.log(appState.activeLeague)
     console.log("NBA button clicked")
 })
 
 nflBtn.addEventListener("click", function() {
     appState.activeLeague = "NFL"
+
     updateLeagueButtons()
     filterGames()
     renderScoreboard()
+
     console.log(appState.activeLeague)
     console.log("NFL button was clicked")
 })
 
+prevDateBtn.addEventListener("click", function() {
+    const currentDay = appState.selectedDate.getDate()
+    const previousDay = currentDay - 1
+
+    appState.selectedDate.setDate(previousDay)
+
+    updateDateDisplay()
+    filterGames()
+    renderScoreboard()
+})
+
+nextDateBtn.addEventListener("click", function() {
+    const currentDay = appState.selectedDate.getDate()
+    const nextDay = currentDay + 1
+
+    appState.selectedDate.setDate(nextDay)
+
+    updateDateDisplay()
+    filterGames()
+    renderScoreboard()
+})
+
+function updateDateLabel() {
+    const today = new Date()
+    const yesterday = new Date(today)
+    const tomorrow = new Date(today)
+
+    const currentDay = today.getDate()
+    const previousDay = currentDay - 1
+
+    yesterday.setDate(previousDay)
+
+    const nextDay = currentDay + 1
+
+    tomorrow.setDate(nextDay)
+
+    const selectedDateString = appState.selectedDate.toDateString()
+    const todayString = today.toDateString()
+    const yesterdayString = yesterday.toDateString()
+    const tomorrowString = tomorrow.toDateString()
+
+    if (selectedDateString === todayString) {
+        dateLabelEl.textContent = "Today"
+    } else if (selectedDateString === yesterdayString) {
+        dateLabelEl.textContent = "Yesterday"
+    } else if (selectedDateString === tomorrowString) {
+        dateLabelEl.textContent = "Tomorrow"
+    } else if (appState.selectedDate < today) {
+        dateLabelEl.textContent = "Past games"
+    } else {
+        dateLabelEl.textContent = "Upcoming games"
+    }
+}
+
+function updateDateDisplay() {
+    const formattedDate = appState.selectedDate.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+    })
+
+    selectedDateEl.textContent = formattedDate
+    updateDateLabel()
+}
+
 updateLeagueButtons()
+updateDateDisplay()
 filterGames()
 renderScoreboard()
 console.log(appState)
