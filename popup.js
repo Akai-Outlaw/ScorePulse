@@ -1,4 +1,8 @@
 
+ // ======================================================
+ // 01 — DOM References
+ // ======================================================
+
 const scoreboardEl = document.getElementById("scoreboard")
 const selectedDateEl = document.getElementById("selected-date")
 const dateLabelEl = document.getElementById("date-label")
@@ -7,7 +11,9 @@ const nflBtn = document.getElementById("nfl-btn")
 const prevDateBtn = document.getElementById("prev-date-btn")
 const nextDateBtn = document.getElementById("next-date-btn")
 
-console.log("ScorePulse v0.2.0 initialized")
+// ======================================================
+// 02 — Mock Data
+// ======================================================
 
 const games = [
     {
@@ -172,6 +178,10 @@ const games = [
     }
 ]
 
+// ======================================================
+// 03 — Application State
+// ======================================================
+
 const appState = {
     activeLeague: "NBA",
     activeScreen: "scoreboard",
@@ -181,6 +191,10 @@ const appState = {
     error: null,
     lastUpdated: null
 }
+
+// ======================================================
+// 04 — Application Logic
+// ======================================================
 
 function filterGames() {
     appState.games = games.filter(function(game) {
@@ -193,6 +207,28 @@ function filterGames() {
         return leagueMatches && dateMatches
     })
 }
+
+function switchLeague(league) {
+    appState.activeLeague = league
+    updateLeagueButtons()
+    filterGames()
+    renderScoreboard()
+}
+
+function changeDate(days) {
+    const currentDay = appState.selectedDate.getDate()
+    const newDay = currentDay + days
+
+    appState.selectedDate.setDate(newDay)
+
+    updateDateDisplay()
+    filterGames()
+    renderScoreboard()
+}
+
+// ======================================================
+// 05 — UI Rendering
+// ======================================================
 
 function updateLeagueButtons() {
     if (appState.activeLeague === "NBA") {
@@ -284,9 +320,11 @@ function renderScoreboard() {
         const emptyState = document.createElement("div")
         emptyState.classList.add("empty-state")
         scoreboardEl.appendChild(emptyState)
+
         const emptyTitle = document.createElement("h3")
         const emptyDescription = document.createElement("p")
         const emptyIcon = document.createElement("img")
+
         emptyIcon.alt = ""
         emptyIcon.classList.add("empty-icon")
 
@@ -298,8 +336,7 @@ function renderScoreboard() {
         emptyState.appendChild(emptyTitle)
         emptyState.appendChild(emptyDescription)
 
-
-       return
+        return
     }
 
     for (const game of appState.games) {
@@ -307,50 +344,6 @@ function renderScoreboard() {
         scoreboardEl.appendChild(card)
     }
 }
-
-nbaBtn.addEventListener("click", function() {
-    appState.activeLeague = "NBA"
-
-    updateLeagueButtons()
-    filterGames()
-    renderScoreboard()
-
-    console.log(appState.activeLeague)
-    console.log("NBA button clicked")
-})
-
-nflBtn.addEventListener("click", function() {
-    appState.activeLeague = "NFL"
-
-    updateLeagueButtons()
-    filterGames()
-    renderScoreboard()
-
-    console.log(appState.activeLeague)
-    console.log("NFL button was clicked")
-})
-
-prevDateBtn.addEventListener("click", function() {
-    const currentDay = appState.selectedDate.getDate()
-    const previousDay = currentDay - 1
-
-    appState.selectedDate.setDate(previousDay)
-
-    updateDateDisplay()
-    filterGames()
-    renderScoreboard()
-})
-
-nextDateBtn.addEventListener("click", function() {
-    const currentDay = appState.selectedDate.getDate()
-    const nextDay = currentDay + 1
-
-    appState.selectedDate.setDate(nextDay)
-
-    updateDateDisplay()
-    filterGames()
-    renderScoreboard()
-})
 
 function updateDateLabel() {
     const today = new Date()
@@ -395,8 +388,33 @@ function updateDateDisplay() {
     updateDateLabel()
 }
 
+// ======================================================
+// 06 — Event Listeners
+// ======================================================
+
+nbaBtn.addEventListener("click", function() {
+    switchLeague("NBA")
+})
+
+nflBtn.addEventListener("click", function() {
+    switchLeague("NFL")
+})
+
+prevDateBtn.addEventListener("click", function() {
+    changeDate(-1)
+})
+
+nextDateBtn.addEventListener("click", function() {
+    changeDate(1)
+})
+
+// ======================================================
+// 07 — Initialization
+// ======================================================
+
 updateLeagueButtons()
 updateDateDisplay()
 filterGames()
 renderScoreboard()
-console.log(appState)
+
+console.log("ScorePulse v0.2.0 initialized")
