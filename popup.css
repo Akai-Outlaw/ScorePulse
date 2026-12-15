@@ -1,3 +1,7 @@
+/* =====================================
+    01 - Design Tokens
+   ===================================== */
+
 :root {
     --color-background: #0D1117;
     --color-card: #1B2330;
@@ -11,12 +15,9 @@
     --color-final: #94A3B8;
 }
 
-main {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
+/* =====================================
+    02 - Base Styles and Layout
+   ===================================== */
 
 body {
     background: var(--color-background);
@@ -32,6 +33,13 @@ body {
     flex-direction: column;
 }
 
+main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
 header,
 #league-navigation,
 #date-navigation,
@@ -40,6 +48,9 @@ footer {
     flex-shrink: 0;
 }
 
+/* =====================================
+    03 - Header and Branding
+   ===================================== */
 
 header {
     display: flex;
@@ -58,32 +69,14 @@ h1 {
     margin: 0;
 }
 
-#scoreboard {
-    color: var(--color-text-secondary);
-    font-size: 14px;
-}
+/* =====================================
+    04 - League Navigation
+   ===================================== */
 
-footer {
-    border-top: 1px solid var(--color-border) ;
-    padding-top: 12px;
-    margin-top: 16px;
-}
-
-footer p {
-    color: var(--color-primary);
-    font-size: 12px;
-    margin: 0;
-}
-
-#league-navigation { 
+#league-navigation {
     display: flex;
     gap: 8px;
     margin-bottom: 16px;
-}
-
-button:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 3px;
 }
 
 .league-btn {
@@ -103,9 +96,9 @@ button:focus-visible {
     color: var(--color-background);
 }
 
-.league-btn:hover {
-    opacity: 85%;
-}
+/* =====================================
+    05 - Date Navigation
+   ===================================== */
 
 #date-navigation {
     display: flex;
@@ -125,10 +118,6 @@ button:focus-visible {
     cursor: pointer;
 }
 
-.date-btn:hover {
-    opacity: 85%;
-}
-
 #date-display {
     text-align: center;
 }
@@ -143,8 +132,16 @@ button:focus-visible {
 #date-label {
     font-size: 12px;
     color: var(--color-text-secondary);
-    margin: 0;
-    margin-top: 4px;
+    margin: 4px 0 0;
+}
+
+/* =====================================
+    06 - Scoreboard and Game Cards
+   ===================================== */
+
+#scoreboard {
+    color: var(--color-text-secondary);
+    font-size: 14px;
 }
 
 .game-card {
@@ -160,35 +157,6 @@ button:focus-visible {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 12px;
-
-}
-
-.game-status {
-    color: var(--color-text-secondary);
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-}
-
-.game-status.live {
-    color: var(--color-live);
-}
-
-.game-status.scheduled {
-    color: var(--color-upcoming);
-}
-
-.game-status.halftime {
-    color: var(--color-halftime);
-}
-
-.game-status.final {
-    color: var(--color-final)
-}
-
-.game-time {
-    color: var(--color-text-secondary);
-    font-size: 12px;
 }
 
 .team-row {
@@ -210,42 +178,41 @@ button:focus-visible {
     font-weight: 700;
 }
 
-#bottom-navigation {
-    display: flex;
-    gap: 8px;
-    border-top: 1px solid var(--color-border);
-    margin-top: 16px;
-    padding-top: 12px;
-}
+/* =====================================
+    07 - Game Status Styles
+   ===================================== */
 
-.nav-btn {
-    flex: 1;
-    background: transparent;
+.game-status {
     color: var(--color-text-secondary);
-    border: none;
-    padding: 8px;
     font-size: 12px;
     font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
+    text-transform: uppercase;
 }
 
-.nav-btn.active{
-    color: var(--color-primary);
+.game-status.live {
+    color: var(--color-live);
 }
 
-.nav-btn:hover {
-    opacity: 85%;
+.game-status.scheduled {
+    color: var(--color-upcoming);
 }
 
-.navbtn-logo {
-    width: 20px;
-    height: 20px;
-
+.game-status.halftime {
+    color: var(--color-halftime);
 }
+
+.game-status.final {
+    color: var(--color-final);
+}
+
+.game-time {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+/* =====================================
+    08 - Empty State
+   ===================================== */
 
 .empty-state {
     display: flex;
@@ -276,4 +243,71 @@ button:focus-visible {
     width: 40px;
     height: 40px;
     margin-bottom: 4px;
+}
+
+/* =====================================
+    09 - Bottom Navigation
+   ===================================== */
+
+#bottom-navigation {
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid var(--color-border);
+    margin-top: 16px;
+    padding-top: 12px;
+}
+
+.nav-btn {
+    flex: 1;
+    background: transparent;
+    color: var(--color-text-secondary);
+    border: none;
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.nav-btn.active {
+    color: var(--color-primary);
+}
+
+.navbtn-logo {
+    width: 20px;
+    height: 20px;
+}
+
+/* =====================================
+    10 - Footer
+   ===================================== */
+
+footer {
+    border-top: 1px solid var(--color-border);
+    padding-top: 12px;
+    margin-top: 16px;
+}
+
+footer p {
+    color: var(--color-primary);
+    font-size: 12px;
+    margin: 0;
+}
+
+/* =====================================
+    11 - Accessibility and Interaction States
+   ===================================== */
+
+button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.league-btn:hover,
+.date-btn:hover,
+.nav-btn:hover {
+    opacity: 85%;
 }

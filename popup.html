@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -6,44 +7,55 @@
         <title>ScorePulse</title>
         <link rel="stylesheet" href="popup.css">
     </head>
+
     <body>
         <header>
-            <img src="/assets/icons/logo.svg" alt="ScorePulse pulse logo" class="brand-logo">
+            <img src="assets/icons/logo.svg" alt="ScorePulse pulse logo" class="brand-logo">
             <h1>ScorePulse</h1>
         </header>
+
         <nav id="league-navigation" aria-label="League selection">
             <button id="nba-btn" class="league-btn active">NBA</button>
             <button id="nfl-btn" class="league-btn">NFL</button>
         </nav>
+
         <div id="date-navigation">
             <button aria-label="Previous day" id="prev-date-btn" class="date-btn"> &lt; </button>
+
             <div id="date-display">
-                <p id="selected-date">Friday, November 27th</p>
-                <p id="date-label">Today</p>
+                <p id="selected-date"></p>
+                <p id="date-label"></p>
             </div>
+
             <button aria-label="Next day" id="next-date-btn" class="date-btn"> &gt; </button>
         </div>
+
         <main>
             <section id="scoreboard">
             </section>
         </main>
-         <nav id="bottom-navigation" aria-label="Main navigation">
-                <button id="scores-btn" class="nav-btn active">
-                    <img src="/assets/icons/logo.svg" alt="" class="navbtn-logo">
-                    Scores
-                </button>
-                <button id="favorites-btn" class="nav-btn">
-                    <img src="assets/icons/favorites.svg" alt="" class="navbtn-logo">
-                    Favorites
-                </button>
-                <button id="settings-btn" class="nav-btn">
-                    <img src="assets/icons/settings.svg" alt="" class="navbtn-logo">
-                    Settings
-                </button>
-            </nav>
+
+        <nav id="bottom-navigation" aria-label="Main navigation">
+            <button id="scores-btn" class="nav-btn active">
+                <img src="assets/icons/logo.svg" alt="" class="navbtn-logo">
+                Scores
+            </button>
+
+            <button id="favorites-btn" class="nav-btn">
+                <img src="assets/icons/favorites.svg" alt="" class="navbtn-logo">
+                Favorites
+            </button>
+
+            <button id="settings-btn" class="nav-btn">
+                <img src="assets/icons/settings.svg" alt="" class="navbtn-logo">
+                Settings
+            </button>
+        </nav>
+
         <footer>
             <p>Development v0.2.0</p>
         </footer>
+
         <script src="popup.js"></script>
     </body>
 </html>
