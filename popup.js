@@ -417,4 +417,4 @@ updateDateDisplay()
 filterGames()
 renderScoreboard()
 
-console.log("ScorePulse v0.2.0 initialized")
+console.log("ScorePulse v0.3.0 initialized")
