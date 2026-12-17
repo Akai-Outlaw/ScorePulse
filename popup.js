@@ -15,168 +15,7 @@ const nextDateBtn = document.getElementById("next-date-btn")
 // 02 — Mock Data
 // ======================================================
 
-const games = [
-    {
-        id: "nba-001",
-        league: "NBA",
-        status: "live",
-        startTime: "2026-12-07T19:30:00-06:00",
-        period: 4,
-        clock: "07:45",
-        homeTeam: {
-            id: "NYK",
-            name: "New York Knicks",
-            abbreviation: "NYK",
-            score: 107
-        },
-        awayTeam: {
-            id: "CHI",
-            name: "Chicago Bulls",
-            abbreviation: "CHI",
-            score: 94
-        }
-    },
-    {
-        id: "nba-002",
-        league: "NBA",
-        status: "scheduled",
-        startTime: "2026-12-07T20:00:00-06:00",
-        period: null,
-        clock: null,
-        homeTeam: {
-            id: "LAL",
-            name: "Los Angeles Lakers",
-            abbreviation: "LAL",
-            score: null
-        },
-        awayTeam: {
-            id: "BOS",
-            name: "Boston Celtics",
-            abbreviation: "BOS",
-            score: null
-        }
-    },
-    {
-        id: "nba-003",
-        league: "NBA",
-        status: "final",
-        startTime: "2026-12-06T18:00:00-06:00",
-        period: 4,
-        clock: "00:00",
-        homeTeam: {
-            id: "GSW",
-            name: "Golden State Warriors",
-            abbreviation: "GSW",
-            score: 118
-        },
-        awayTeam: {
-            id: "PHX",
-            name: "Phoenix Suns",
-            abbreviation: "PHX",
-            score: 109
-        }
-    },
-    {
-        id: "nba-004",
-        league: "NBA",
-        status: "scheduled",
-        startTime: "2026-12-08T18:30:00-06:00",
-        period: null,
-        clock: null,
-        homeTeam: {
-            id: "MIL",
-            name: "Milwaukee Bucks",
-            abbreviation: "MIL",
-            score: null
-        },
-        awayTeam: {
-            id: "DEN",
-            name: "Denver Nuggets",
-            abbreviation: "DEN",
-            score: null
-        }
-    },
-    {
-        id: "nfl-001",
-        league: "NFL",
-        status: "halftime",
-        startTime: "2026-12-07T19:30:00-06:00",
-        period: 2,
-        clock: "00:00",
-        homeTeam: {
-            id: "KC",
-            name: "Kansas City Chiefs",
-            abbreviation: "KC",
-            score: 24
-        },
-        awayTeam: {
-            id: "BAL",
-            name: "Baltimore Ravens",
-            abbreviation: "BAL",
-            score: 17
-        }
-    },
-    {
-        id: "nfl-002",
-        league: "NFL",
-        status: "final",
-        startTime: "2026-12-07T20:00:00-06:00",
-        period: 4,
-        clock: "00:00",
-        homeTeam: {
-            id: "PHI",
-            name: "Philadelphia Eagles",
-            abbreviation: "PHI",
-            score: 21
-        },
-        awayTeam: {
-            id: "DAL",
-            name: "Dallas Cowboys",
-            abbreviation: "DAL",
-            score: 14
-        }
-    },
-    {
-        id: "nfl-003",
-        league: "NFL",
-        status: "final",
-        startTime: "2026-12-06T15:25:00-06:00",
-        period: 4,
-        clock: "00:00",
-        homeTeam: {
-            id: "BUF",
-            name: "Buffalo Bills",
-            abbreviation: "BUF",
-            score: 28
-        },
-        awayTeam: {
-            id: "MIA",
-            name: "Miami Dolphins",
-            abbreviation: "MIA",
-            score: 17
-        }
-    },
-    {
-        id: "nfl-004",
-        league: "NFL",
-        status: "scheduled",
-        startTime: "2026-12-08T19:15:00-06:00",
-        period: null,
-        clock: null,
-        homeTeam: {
-            id: "DET",
-            name: "Detroit Lions",
-            abbreviation: "DET",
-            score: null
-        },
-        awayTeam: {
-            id: "SF",
-            name: "San Francisco 49ers",
-            abbreviation: "SF",
-            score: null
-        }
-    }
-]
+let games = []
 
 // ======================================================
 // 03 — Application State
@@ -195,7 +34,12 @@ const appState = {
 // ======================================================
 // 04 — Application Logic
 // ======================================================
+async function loadGames(league) {
+    const response = await fetch(`data/${league.toLowerCase()}.json`)
+    const data = await response.json()
 
+    return data
+}
 function filterGames() {
     appState.games = games.filter(function(game) {
         const gameDate = new Date(game.startTime).toDateString()
@@ -316,6 +160,26 @@ function createGameCard(game) {
 function renderScoreboard() {
     scoreboardEl.replaceChildren()
 
+     if (appState.isLoading) {
+            console.log("Loading games...")
+            const loadingState = document.createElement("div")
+            const loadingSpinner = document.createElement("div")
+            const loadingTitle = document.createElement("h3")
+            const loadingDescription = document.createElement("p")
+
+            loadingState.classList.add("loading-state")
+            loadingSpinner.classList.add("loading-spinner")
+
+            loadingTitle.textContent = "Loading games..."
+            loadingDescription.textContent = "Retrieving scoreboard data"
+
+            scoreboardEl.appendChild(loadingState)
+            loadingState.appendChild(loadingSpinner)
+            loadingState.appendChild(loadingTitle)
+            loadingState.appendChild(loadingDescription)
+            return
+        }
+
     if (appState.games.length === 0) {
         const emptyState = document.createElement("div")
         emptyState.classList.add("empty-state")
@@ -324,6 +188,7 @@ function renderScoreboard() {
         const emptyTitle = document.createElement("h3")
         const emptyDescription = document.createElement("p")
         const emptyIcon = document.createElement("img")
+
 
         emptyIcon.alt = ""
         emptyIcon.classList.add("empty-icon")
@@ -412,9 +277,24 @@ nextDateBtn.addEventListener("click", function() {
 // 07 — Initialization
 // ======================================================
 
-updateLeagueButtons()
-updateDateDisplay()
-filterGames()
-renderScoreboard()
+async function initializeApp() {
+    updateLeagueButtons()
+    updateDateDisplay()
 
-console.log("ScorePulse v0.3.0 initialized")
+    appState.isLoading = true
+    renderScoreboard()
+
+    const nbaGames = await loadGames("NBA")
+    const nflGames = await loadGames("NFL")
+
+    games = [...nbaGames, ...nflGames]
+
+    appState.isLoading = false
+
+    filterGames()
+    renderScoreboard()
+
+    console.log("ScorePulse v0.3.0 initalized")
+}
+
+initializeApp()

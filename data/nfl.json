@@ -1,0 +1,82 @@
+[
+    {
+        "id": "nfl-001",
+        "league": "NFL",
+        "status": "halftime",
+        "startTime": "2026-12-07T19:30:00-06:00",
+        "period": 2,
+        "clock": "00:00",
+        "homeTeam": {
+            "id": "KC",
+            "name": "Kansas City Chiefs",
+            "abbreviation": "KC",
+            "score": 24
+        },
+        "awayTeam": {
+            "id": "BAL",
+            "name": "Baltimore Ravens",
+            "abbreviation": "BAL",
+            "score": 17
+        }
+    },
+    {
+        "id": "nfl-002",
+        "league": "NFL",
+        "status": "final",
+        "startTime": "2026-12-07T20:00:00-06:00",
+        "period": 4,
+        "clock": "00:00",
+        "homeTeam": {
+            "id": "PHI",
+            "name": "Philadelphia Eagles",
+            "abbreviation": "PHI",
+            "score": 21
+        },
+        "awayTeam": {
+            "id": "DAL",
+            "name": "Dallas Cowboys",
+            "abbreviation": "DAL",
+            "score": 14
+        }
+    },
+    {
+        "id": "nfl-003",
+        "league": "NFL",
+        "status": "final",
+        "startTime": "2026-12-06T15:25:00-06:00",
+        "period": 4,
+        "clock": "00:00",
+        "homeTeam": {
+            "id": "BUF",
+            "name": "Buffalo Bills",
+            "abbreviation": "BUF",
+            "score": 28
+        },
+        "awayTeam": {
+            "id": "MIA",
+            "name": "Miami Dolphins",
+            "abbreviation": "MIA",
+            "score": 17
+        }
+    },
+    {
+        "id": "nfl-004",
+        "league": "NFL",
+        "status": "scheduled",
+        "startTime": "2026-12-08T19:15:00-06:00",
+        "period": null,
+        "clock": null,
+        "homeTeam": {
+            "id": "DET",
+            "name": "Detroit Lions",
+            "abbreviation": "DET",
+            "score": null
+        },
+        "awayTeam": {
+            "id": "SF",
+            "name": "San Francisco 49ers",
+            "abbreviation": "SF",
+            "score": null
+        }
+    }
+]
