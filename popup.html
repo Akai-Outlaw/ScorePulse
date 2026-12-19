@@ -10,52 +10,148 @@
 
     <body>
         <header>
-            <img src="assets/icons/logo.svg" alt="ScorePulse pulse logo" class="brand-logo">
+            <img
+                src="assets/icons/logo.svg"
+                alt=""
+                class="brand-logo"
+            >
             <h1>ScorePulse</h1>
         </header>
 
+        <!-- League Navigation -->
+
         <nav id="league-navigation" aria-label="League selection">
-            <button id="nba-btn" class="league-btn active">NBA</button>
-            <button id="nfl-btn" class="league-btn">NFL</button>
+            <button
+                type="button"
+                id="nba-btn"
+                class="league-btn active"
+                aria-pressed="true"
+            >
+                NBA
+            </button>
+
+            <button
+                type="button"
+                id="nfl-btn"
+                class="league-btn"
+                aria-pressed="false"
+            >
+                NFL
+            </button>
         </nav>
 
+        <!-- Date Navigation -->
+
         <div id="date-navigation">
-            <button aria-label="Previous day" id="prev-date-btn" class="date-btn"> &lt; </button>
+            <button
+                type="button"
+                aria-label="Previous day"
+                id="prev-date-btn"
+                class="date-btn"
+            >
+                &lt;
+            </button>
 
             <div id="date-display">
                 <p id="selected-date"></p>
                 <p id="date-label"></p>
             </div>
 
-            <button aria-label="Next day" id="next-date-btn" class="date-btn"> &gt; </button>
+            <button
+                type="button"
+                aria-label="Next day"
+                id="next-date-btn"
+                class="date-btn"
+            >
+                &gt;
+            </button>
         </div>
 
+        <!-- Refresh Controls -->
+
+        <div id="scoreboard-toolbar">
+            <p
+                id="last-updated"
+                role="status"
+                aria-live="polite"
+            >
+                Not updated yet
+            </p>
+
+            <button
+                type="button"
+                id="refresh-btn"
+                class="refresh-btn"
+                aria-label="Refresh scoreboard"
+            >
+                Refresh
+            </button>
+        </div>
+
+        <!-- Scoreboard -->
+
         <main>
-            <section id="scoreboard">
+            <section
+                id="scoreboard"
+                aria-label="Game scores"
+                aria-busy="false"
+            >
             </section>
         </main>
 
+        <!-- Bottom Navigation -->
+
         <nav id="bottom-navigation" aria-label="Main navigation">
-            <button id="scores-btn" class="nav-btn active">
-                <img src="assets/icons/logo.svg" alt="" class="navbtn-logo">
+            <button
+                type="button"
+                id="scores-btn"
+                class="nav-btn active"
+            >
+                <img
+                    src="assets/icons/logo.svg"
+                    alt=""
+                    class="navbtn-logo"
+                >
                 Scores
             </button>
 
-            <button id="favorites-btn" class="nav-btn">
-                <img src="assets/icons/favorites.svg" alt="" class="navbtn-logo">
+            <button
+                type="button"
+                id="favorites-btn"
+                class="nav-btn"
+            >
+                <img
+                    src="assets/icons/favorites.svg"
+                    alt=""
+                    class="navbtn-logo"
+                >
                 Favorites
             </button>
 
-            <button id="settings-btn" class="nav-btn">
-                <img src="assets/icons/settings.svg" alt="" class="navbtn-logo">
+            <button
+                type="button"
+                id="settings-btn"
+                class="nav-btn"
+            >
+                <img
+                    src="assets/icons/settings.svg"
+                    alt=""
+                    class="navbtn-logo"
+                >
                 Settings
             </button>
         </nav>
 
+        <!-- Footer -->
+
         <footer>
-            <p>Development v0.3.0</p>
+            <p>Development v0.4.0</p>
         </footer>
 
+        <!-- Application Scripts -->
+
+        <script src="config.local.js"></script>
+        <script src="services/api.js"></script>
+        <script src="utils/normalizeGame.js"></script>
         <script src="popup.js"></script>
     </body>
-</html>

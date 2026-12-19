@@ -1,7 +1,7 @@
- 
- // ======================================================
- // 01 — DOM References
- // ======================================================
+
+// ======================================================
+// 01 — DOM References
+// ======================================================
 
 const scoreboardEl = document.getElementById("scoreboard")
 const selectedDateEl = document.getElementById("selected-date")
@@ -10,12 +10,18 @@ const nbaBtn = document.getElementById("nba-btn")
 const nflBtn = document.getElementById("nfl-btn")
 const prevDateBtn = document.getElementById("prev-date-btn")
 const nextDateBtn = document.getElementById("next-date-btn")
+const refreshBtn = document.getElementById("refresh-btn")
+const lastUpdatedEl = document.getElementById("last-updated")
 
 // ======================================================
-// 02 — Mock Data
+// 02 — Request Management
 // ======================================================
 
-let games = []
+let latestRequestId = 0
+let activeRequestController = null
+let navigationTimer = null
+
+const NAVIGATION_DELAY = 500
 
 // ======================================================
 // 03 — Application State
@@ -28,57 +34,172 @@ const appState = {
     games: [],
     isLoading: false,
     error: null,
-    lastUpdated: null
+    lastUpdated: null,
+    isCached: false,
+    isStale: false
 }
 
 // ======================================================
 // 04 — Application Logic
 // ======================================================
-async function loadGames(league) {
-    const response = await fetch(`data/${league.toLowerCase()}.json`)
 
-    if (!response.ok) {
-        throw new Error(
-            `Failed to retrieve ${league} games: HTTP ${response.status}`
-        )
+function cancelActiveRequest() {
+    latestRequestId++
+
+    if (activeRequestController) {
+        activeRequestController.abort()
+        activeRequestController = null
     }
-
-    const data = await response.json()
-
-    if (!Array.isArray(data)) {
-        throw new Error(`Invalid ${league} scoreboard data`)
-    }
-
-    return data
 }
-function filterGames() {
-    appState.games = games.filter(function(game) {
-        const gameDate = new Date(game.startTime).toDateString()
-        const selectedDate = appState.selectedDate.toDateString()
 
-        const leagueMatches = game.league === appState.activeLeague
-        const dateMatches = gameDate === selectedDate
+async function loadGames(forceRefresh = false) {
+    clearTimeout(navigationTimer)
 
-        return leagueMatches && dateMatches
-    })
+    cancelActiveRequest()
+
+    const requestId = latestRequestId
+    const controller = new AbortController()
+
+    activeRequestController = controller
+
+    const league = appState.activeLeague
+    const date = new Date(appState.selectedDate)
+    const dateKey = formatApiDate(date)
+    const cacheKey = createCacheKey(league, date)
+
+    appState.isLoading = true
+    appState.error = null
+    appState.games = []
+    appState.lastUpdated = null
+    appState.isCached = false
+    appState.isStale = false
+
+    renderScoreboard()
+    updateRefreshControls()
+
+    try {
+        const previousCache = await getCachedGames(cacheKey)
+
+        controller.signal.throwIfAborted()
+
+        const rawGames = await fetchGames(league, date, {
+            forceRefresh: forceRefresh,
+            signal: controller.signal
+        })
+
+        if (requestId !== latestRequestId) return
+
+        const currentCache = await getCachedGames(cacheKey)
+
+        if (requestId !== latestRequestId) return
+
+        appState.games = normalizeGames(rawGames, league)
+            .filter(game => game.gameDate === dateKey)
+
+        appState.lastUpdated = currentCache
+            ? new Date(currentCache.savedAt)
+            : null
+
+        appState.isCached = Boolean(
+            previousCache &&
+            currentCache &&
+            previousCache.savedAt === currentCache.savedAt
+        )
+
+    } catch (error) {
+        if (
+            requestId !== latestRequestId ||
+            controller.signal.aborted
+        ) {
+            return
+        }
+
+        // Recover using previously cached games.
+
+        try {
+            const cached = await getCachedGames(cacheKey)
+
+            if (requestId !== latestRequestId) return
+
+            if (cached) {
+                appState.games = normalizeGames(
+                    cached.games,
+                    league
+                ).filter(game => game.gameDate === dateKey)
+
+                appState.lastUpdated = new Date(cached.savedAt)
+                appState.isCached = true
+                appState.isStale = true
+
+            } else {
+                appState.error =
+                    error.message || "Unable to retrieve games"
+            }
+
+        } catch (cacheError) {
+            if (requestId !== latestRequestId) return
+
+            appState.error =
+                error.message || "Unable to retrieve games"
+
+            console.error("Cache recovery failed", cacheError)
+        }
+
+        console.error("ScorePulse request failed", error)
+
+    } finally {
+        if (requestId === latestRequestId) {
+            appState.isLoading = false
+            activeRequestController = null
+
+            renderScoreboard()
+            updateRefreshControls()
+        }
+    }
+}
+
+function scheduleGameLoad() {
+    clearTimeout(navigationTimer)
+
+    cancelActiveRequest()
+
+    appState.isLoading = true
+    appState.error = null
+    appState.games = []
+    appState.lastUpdated = null
+    appState.isCached = false
+    appState.isStale = false
+
+    renderScoreboard()
+    updateRefreshControls()
+
+    navigationTimer = setTimeout(() => {
+        loadGames()
+    }, NAVIGATION_DELAY)
 }
 
 function switchLeague(league) {
+    if (league === appState.activeLeague) return
+
     appState.activeLeague = league
+
     updateLeagueButtons()
-    filterGames()
-    renderScoreboard()
+    scheduleGameLoad()
 }
 
 function changeDate(days) {
-    const currentDay = appState.selectedDate.getDate()
-    const newDay = currentDay + days
-
-    appState.selectedDate.setDate(newDay)
+    appState.selectedDate.setDate(
+        appState.selectedDate.getDate() + days
+    )
 
     updateDateDisplay()
-    filterGames()
-    renderScoreboard()
+    scheduleGameLoad()
+}
+
+function refreshGames() {
+    if (appState.isLoading) return
+
+    loadGames(true)
 }
 
 // ======================================================
@@ -86,6 +207,16 @@ function changeDate(days) {
 // ======================================================
 
 function updateLeagueButtons() {
+    nbaBtn.setAttribute(
+        "aria-pressed",
+        String(appState.activeLeague === "NBA")
+    )
+
+    nflBtn.setAttribute(
+        "aria-pressed",
+        String(appState.activeLeague === "NFL")
+    )
+
     if (appState.activeLeague === "NBA") {
         nbaBtn.classList.add("active")
         nflBtn.classList.remove("active")
@@ -121,27 +252,60 @@ function createGameCard(game) {
     const period = game.period
     const clock = game.clock
 
+    // Live games
+
     if (game.status === "live") {
         gameStatus.textContent = "Live"
-        gameTime.textContent = `Q${period} · ${clock}`
+
+        gameTime.textContent = [
+            period > 0
+                ? (
+                    period > 4
+                        ? `OT${period > 5 ? period - 4 : ""}`
+                        : `Q${period}`
+                )
+                : null,
+            clock || null
+        ].filter(Boolean).join(" · ") || "In progress"
+
+    // Scheduled games
 
     } else if (game.status === "scheduled") {
         gameStatus.textContent = "Upcoming"
 
         const startTime = new Date(game.startTime)
 
-        gameTime.textContent = startTime.toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "2-digit"
-        })
+        gameTime.textContent =
+            game.startTime && !Number.isNaN(startTime.getTime())
+                ? startTime.toLocaleTimeString("en-US", {
+                    hour: "numeric",
+                    minute: "2-digit"
+                })
+                : "Time TBD"
+
+    // Halftime
 
     } else if (game.status === "halftime") {
         gameStatus.textContent = "Halftime"
-        gameTime.textContent = `End of Q${period}`
+
+        gameTime.textContent =
+            period > 0 ? `End of Q${period}` : "Break"
+
+    // Completed games
 
     } else if (game.status === "final") {
         gameStatus.textContent = "Final"
         gameTime.textContent = "Completed"
+
+    // Interrupted games
+
+    } else if (
+        ["postponed", "cancelled", "delayed"].includes(game.status)
+    ) {
+        gameStatus.textContent = game.status
+        gameTime.textContent = "—"
+
+    // Unknown status
 
     } else {
         gameStatus.textContent = "Unknown"
@@ -150,6 +314,7 @@ function createGameCard(game) {
 
     homeTeamName.textContent = game.homeTeam.name
     homeTeamScore.textContent = game.homeTeam.score ?? "-"
+
     awayTeamName.textContent = game.awayTeam.name
     awayTeamScore.textContent = game.awayTeam.score ?? "-"
 
@@ -168,11 +333,16 @@ function createGameCard(game) {
     return gameCard
 }
 
-
 function renderScoreboard() {
+    scoreboardEl.setAttribute(
+        "aria-busy",
+        String(appState.isLoading)
+    )
+
     scoreboardEl.replaceChildren()
 
     // Loading state
+
     if (appState.isLoading) {
         const loadingState = document.createElement("div")
         const loadingSpinner = document.createElement("div")
@@ -182,8 +352,13 @@ function renderScoreboard() {
         loadingState.classList.add("loading-state")
         loadingSpinner.classList.add("loading-spinner")
 
+        loadingState.setAttribute("role", "status")
+        loadingSpinner.setAttribute("aria-hidden", "true")
+
         loadingTitle.textContent = "Loading games..."
-        loadingDescription.textContent = "Retrieving scoreboard data"
+
+        loadingDescription.textContent =
+            "Retrieving scoreboard data"
 
         loadingState.appendChild(loadingSpinner)
         loadingState.appendChild(loadingTitle)
@@ -195,6 +370,7 @@ function renderScoreboard() {
     }
 
     // Error state
+
     if (appState.error) {
         const errorState = document.createElement("div")
         const errorIcon = document.createElement("img")
@@ -210,13 +386,23 @@ function renderScoreboard() {
         errorIcon.alt = ""
 
         errorTitle.textContent = appState.error
-        errorDescription.textContent =
-            "Something went wrong while loading the scoreboard."
+
+        if (
+            appState.error.toLowerCase().includes("rate limit")
+        ) {
+            errorDescription.textContent =
+                "The API request limit has been reached. " +
+                "Please wait before trying again."
+
+        } else {
+            errorDescription.textContent =
+                "Something went wrong while loading the scoreboard."
+        }
 
         retryButton.textContent = "Try again"
 
         retryButton.addEventListener("click", function() {
-            initializeApp()
+            loadGames()
         })
 
         errorState.appendChild(errorIcon)
@@ -230,6 +416,7 @@ function renderScoreboard() {
     }
 
     // Empty state
+
     if (appState.games.length === 0) {
         const emptyState = document.createElement("div")
         const emptyTitle = document.createElement("h3")
@@ -242,9 +429,13 @@ function renderScoreboard() {
         emptyIcon.alt = ""
         emptyIcon.src = "assets/icons/calendar-x.svg"
 
-        emptyTitle.textContent = "No games scheduled"
-        emptyDescription.textContent =
-            `There are no ${appState.activeLeague} games for this date.`
+        emptyTitle.textContent = appState.isStale
+            ? "No cached games"
+            : "No games scheduled"
+
+        emptyDescription.textContent = appState.isStale
+            ? "The latest scoreboard data is unavailable."
+            : `There are no ${appState.activeLeague} games for this date.`
 
         emptyState.appendChild(emptyIcon)
         emptyState.appendChild(emptyTitle)
@@ -256,12 +447,13 @@ function renderScoreboard() {
     }
 
     // Scoreboard state
+
     for (const game of appState.games) {
         const card = createGameCard(game)
+
         scoreboardEl.appendChild(card)
     }
 }
-
 
 function updateDateLabel() {
     const today = new Date()
@@ -284,26 +476,94 @@ function updateDateLabel() {
 
     if (selectedDateString === todayString) {
         dateLabelEl.textContent = "Today"
+
     } else if (selectedDateString === yesterdayString) {
         dateLabelEl.textContent = "Yesterday"
+
     } else if (selectedDateString === tomorrowString) {
         dateLabelEl.textContent = "Tomorrow"
+
     } else if (appState.selectedDate < today) {
         dateLabelEl.textContent = "Past games"
+
     } else {
         dateLabelEl.textContent = "Upcoming games"
     }
 }
 
 function updateDateDisplay() {
-    const formattedDate = appState.selectedDate.toLocaleDateString("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric"
-    })
+    const formattedDate = appState.selectedDate.toLocaleDateString(
+        "en-US",
+        {
+            weekday: "long",
+            month: "long",
+            day: "numeric"
+        }
+    )
 
     selectedDateEl.textContent = formattedDate
+
     updateDateLabel()
+}
+
+function updateRefreshControls() {
+    if (refreshBtn) {
+        refreshBtn.disabled = appState.isLoading
+
+        refreshBtn.textContent = appState.isLoading
+            ? "Loading..."
+            : "Refresh"
+    }
+
+    if (!lastUpdatedEl) return
+
+    lastUpdatedEl.classList.toggle(
+        "stale",
+        appState.isStale
+    )
+
+    if (appState.isLoading) {
+        lastUpdatedEl.textContent = "Retrieving games..."
+        return
+    }
+
+    if (appState.error) {
+        lastUpdatedEl.textContent = "Update unavailable"
+        return
+    }
+
+    if (!appState.lastUpdated) {
+        lastUpdatedEl.textContent = "Not updated yet"
+        return
+    }
+
+    const formattedTime =
+        appState.lastUpdated.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit"
+        })
+
+    const formattedDate =
+        appState.lastUpdated.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric"
+        })
+
+    const updateLabel = `${formattedDate}, ${formattedTime}`
+
+    if (appState.isStale) {
+        lastUpdatedEl.textContent =
+            `API unavailable · Cached ${updateLabel}`
+
+    } else if (appState.isCached) {
+        lastUpdatedEl.textContent =
+            `Cached · ${updateLabel}`
+
+    } else {
+        lastUpdatedEl.textContent =
+            `Updated ${updateLabel}`
+    }
 }
 
 // ======================================================
@@ -326,35 +586,17 @@ nextDateBtn.addEventListener("click", function() {
     changeDate(1)
 })
 
+refreshBtn?.addEventListener("click", refreshGames)
+
 // ======================================================
 // 07 — Initialization
 // ======================================================
 
-async function initializeApp() {
+function initializeApp() {
     updateLeagueButtons()
     updateDateDisplay()
 
-    appState.isLoading = true
-    appState.error = null
-    renderScoreboard()
-
-    try {
-        const nbaGames = await loadGames("NBA")
-        const nflGames = await loadGames("NFL")
-
-        games = [...nbaGames, ...nflGames]
-
-    } catch (error) {
-        appState.error = "Unable to retrieve games"
-        console.error(error)
-
-    } finally {
-        appState.isLoading = false
-        filterGames()
-        renderScoreboard()
-    }
-
-    console.log("ScorePulse v0.3.0 initialization finished")
+    return loadGames()
 }
 
 initializeApp()
