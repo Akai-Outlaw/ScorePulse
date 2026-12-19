@@ -1,4 +1,4 @@
-
+ 
  // ======================================================
  // 01 — DOM References
  // ======================================================
@@ -36,7 +36,18 @@ const appState = {
 // ======================================================
 async function loadGames(league) {
     const response = await fetch(`data/${league.toLowerCase()}.json`)
+
+    if (!response.ok) {
+        throw new Error(
+            `Failed to retrieve ${league} games: HTTP ${response.status}`
+        )
+    }
+
     const data = await response.json()
+
+    if (!Array.isArray(data)) {
+        throw new Error(`Invalid ${league} scoreboard data`)
+    }
 
     return data
 }
@@ -157,58 +168,100 @@ function createGameCard(game) {
     return gameCard
 }
 
+
 function renderScoreboard() {
     scoreboardEl.replaceChildren()
 
-     if (appState.isLoading) {
-            console.log("Loading games...")
-            const loadingState = document.createElement("div")
-            const loadingSpinner = document.createElement("div")
-            const loadingTitle = document.createElement("h3")
-            const loadingDescription = document.createElement("p")
+    // Loading state
+    if (appState.isLoading) {
+        const loadingState = document.createElement("div")
+        const loadingSpinner = document.createElement("div")
+        const loadingTitle = document.createElement("h3")
+        const loadingDescription = document.createElement("p")
 
-            loadingState.classList.add("loading-state")
-            loadingSpinner.classList.add("loading-spinner")
+        loadingState.classList.add("loading-state")
+        loadingSpinner.classList.add("loading-spinner")
 
-            loadingTitle.textContent = "Loading games..."
-            loadingDescription.textContent = "Retrieving scoreboard data"
+        loadingTitle.textContent = "Loading games..."
+        loadingDescription.textContent = "Retrieving scoreboard data"
 
-            scoreboardEl.appendChild(loadingState)
-            loadingState.appendChild(loadingSpinner)
-            loadingState.appendChild(loadingTitle)
-            loadingState.appendChild(loadingDescription)
-            return
-        }
+        loadingState.appendChild(loadingSpinner)
+        loadingState.appendChild(loadingTitle)
+        loadingState.appendChild(loadingDescription)
 
+        scoreboardEl.appendChild(loadingState)
+
+        return
+    }
+
+    // Error state
+    if (appState.error) {
+        const errorState = document.createElement("div")
+        const errorIcon = document.createElement("img")
+        const errorTitle = document.createElement("h3")
+        const errorDescription = document.createElement("p")
+        const retryButton = document.createElement("button")
+
+        errorState.classList.add("error-state")
+        errorIcon.classList.add("error-icon")
+        retryButton.classList.add("retry-btn")
+
+        errorIcon.src = "assets/icons/error.svg"
+        errorIcon.alt = ""
+
+        errorTitle.textContent = appState.error
+        errorDescription.textContent =
+            "Something went wrong while loading the scoreboard."
+
+        retryButton.textContent = "Try again"
+
+        retryButton.addEventListener("click", function() {
+            initializeApp()
+        })
+
+        errorState.appendChild(errorIcon)
+        errorState.appendChild(errorTitle)
+        errorState.appendChild(errorDescription)
+        errorState.appendChild(retryButton)
+
+        scoreboardEl.appendChild(errorState)
+
+        return
+    }
+
+    // Empty state
     if (appState.games.length === 0) {
         const emptyState = document.createElement("div")
-        emptyState.classList.add("empty-state")
-        scoreboardEl.appendChild(emptyState)
-
         const emptyTitle = document.createElement("h3")
         const emptyDescription = document.createElement("p")
         const emptyIcon = document.createElement("img")
 
-
-        emptyIcon.alt = ""
+        emptyState.classList.add("empty-state")
         emptyIcon.classList.add("empty-icon")
 
-        emptyTitle.textContent = "No games scheduled"
-        emptyDescription.textContent = `There are no ${appState.activeLeague} games for this date.`
+        emptyIcon.alt = ""
         emptyIcon.src = "assets/icons/calendar-x.svg"
+
+        emptyTitle.textContent = "No games scheduled"
+        emptyDescription.textContent =
+            `There are no ${appState.activeLeague} games for this date.`
 
         emptyState.appendChild(emptyIcon)
         emptyState.appendChild(emptyTitle)
         emptyState.appendChild(emptyDescription)
 
+        scoreboardEl.appendChild(emptyState)
+
         return
     }
 
+    // Scoreboard state
     for (const game of appState.games) {
         const card = createGameCard(game)
         scoreboardEl.appendChild(card)
     }
 }
+
 
 function updateDateLabel() {
     const today = new Date()
@@ -282,19 +335,26 @@ async function initializeApp() {
     updateDateDisplay()
 
     appState.isLoading = true
+    appState.error = null
     renderScoreboard()
 
-    const nbaGames = await loadGames("NBA")
-    const nflGames = await loadGames("NFL")
+    try {
+        const nbaGames = await loadGames("NBA")
+        const nflGames = await loadGames("NFL")
 
-    games = [...nbaGames, ...nflGames]
+        games = [...nbaGames, ...nflGames]
 
-    appState.isLoading = false
+    } catch (error) {
+        appState.error = "Unable to retrieve games"
+        console.error(error)
 
-    filterGames()
-    renderScoreboard()
+    } finally {
+        appState.isLoading = false
+        filterGames()
+        renderScoreboard()
+    }
 
-    console.log("ScorePulse v0.3.0 initalized")
+    console.log("ScorePulse v0.3.0 initialization finished")
 }
 
 initializeApp()

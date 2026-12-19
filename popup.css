@@ -13,6 +13,7 @@
     --color-upcoming: #60A5FA;
     --color-halftime: #EAB308;
     --color-final: #94A3B8;
+    --color-error: #EF4444;
 }
 
 /* =====================================
@@ -277,8 +278,69 @@ h1 {
             transform: rotate(360deg);
         }
     }
+
+
+/* ======================================================
+   10 - Error State
+   ======================================================*/
+
+   .error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 180px;
+    padding: 16px;
+    gap: 8px;
+}
+
+.error-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 4px;
+}
+
+.error-state h3 {
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.error-state p {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 400;
+    margin: 0;
+}
+
+.retry-btn {
+    background: var(--color-card);
+    color: var(--color-primary);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.retry-btn:hover {
+    border-color: var(--color-primary);
+    opacity: 85%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-spinner {
+        animation: none;
+    }
+}
+
+
 /* =====================================
-    10 - Bottom Navigation
+    11 - Bottom Navigation
    ===================================== */
 
 #bottom-navigation {
@@ -314,7 +376,7 @@ h1 {
 }
 
 /* =====================================
-    10 - Footer
+    12 - Footer
    ===================================== */
 
 footer {
@@ -330,7 +392,7 @@ footer p {
 }
 
 /* =====================================
-    11 - Accessibility and Interaction States
+    13 - Accessibility and Interaction States
    ===================================== */
 
 button:focus-visible {
