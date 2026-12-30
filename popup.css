@@ -1,4 +1,3 @@
-
 /* =====================================
     01 - Design Tokens
    ===================================== */
@@ -194,8 +193,6 @@ h1 {
 
 .refresh-btn:disabled {
     color: var(--color-text-secondary);
-    opacity: 0.5;
-    cursor: not-allowed;
 }
 
 /* =====================================
@@ -299,10 +296,12 @@ h1 {
 }
 
 /* =====================================
-    09 - Empty State
+    09 - Shared State Styles
    ===================================== */
 
-.empty-state {
+.empty-state,
+.loading-state,
+.error-state {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -310,7 +309,7 @@ h1 {
     text-align: center;
     min-height: 180px;
     padding: 16px;
-    gap: 8px;
+    gap: 8px;  
 }
 
 .empty-state h3,
@@ -333,7 +332,8 @@ h1 {
     margin: 0;
 }
 
-.empty-icon {
+.empty-icon,
+.error-icon {
     width: 40px;
     height: 40px;
     margin-bottom: 4px;
@@ -342,17 +342,6 @@ h1 {
 /* =====================================
     10 - Loading State
    ===================================== */
-
-.loading-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    min-height: 180px;
-    padding: 16px;
-    gap: 8px;
-}
 
 .loading-spinner {
     width: 32px;
@@ -376,23 +365,6 @@ h1 {
 /* =====================================
     11 - Error State
    ===================================== */
-
-.error-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    min-height: 180px;
-    padding: 16px;
-    gap: 8px;
-}
-
-.error-icon {
-    width: 40px;
-    height: 40px;
-    margin-bottom: 4px;
-}
 
 .retry-btn {
     background: var(--color-card);
