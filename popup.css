@@ -284,10 +284,6 @@ h1 {
     color: var(--color-error);
 }
 
-.game-status.unknown {
-    color: var(--color-text-secondary);
-}
-
 .game-time {
     color: var(--color-text-secondary);
     font-size: 12px;
